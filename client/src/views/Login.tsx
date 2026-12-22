@@ -1,17 +1,16 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import Header from '@/components/form-header/Header';
-import FormInput from '@/components/form-input/FormInput';
 import Link from 'next/link';
 import { useContext, useState } from 'react';
 import { LoginContext } from '@/app/providers/LoginProvider';
 import { useRouter } from 'next/navigation';
 import ErrorMessage from '@/components/ErrorMessage';
-import AuthLayout from '@/components/auth/AuthLayout';
-import AuthBrandPanel from '@/components/auth/AuthBrandPanel';
 import SocialLoginButton from '@/components/auth/SocialLoginButton';
-import PasswordInput from '@/components/auth/PasswordInput';
+import IconField from '@/components/auth/signin/IconField';
+import SignInShowcase from '@/components/auth/signin/SignInShowcase';
+import NexaLogo from '@/components/auth/NexaLogo';
+import { ArrowRight, Loader2, LockKeyhole, Mail, Sparkles } from 'lucide-react';
 
 const LoginPage = () => {
   const { email, setEmail, password, setPassword } = useContext(LoginContext);
@@ -94,80 +93,115 @@ const LoginPage = () => {
   };
 
   return (
-    <AuthLayout brandPanel={<AuthBrandPanel />}>
-      <Header
-        title="Welcome back"
-        subtitle="Sign in to continue your learning journey."
-      />
+    <div className="mx-auto grid min-h-[calc(100vh-3.5rem)] w-full max-w-7xl grid-cols-1 gap-6 p-3 sm:min-h-[calc(100vh-4rem)] sm:p-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+      {/* Form column */}
+      <section className="relative flex items-center justify-center px-3 py-6 sm:px-8">
+        <div className="animate-in fade-in slide-in-from-bottom-3 w-full max-w-[420px] duration-500 ease-out">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#E0E7FF] bg-[#EEF2FF] px-3 py-1 text-xs font-medium text-[#4338CA]">
+            <Sparkles className="h-3.5 w-3.5" />
+            Welcome back to <NexaLogo alt="" className="text-xs" />
+          </span>
 
-      <div className="flex flex-col gap-4">
-        <SocialLoginButton />
+          <h1 className="mt-4 text-[26px] leading-tight font-semibold tracking-tight text-[#111827] sm:text-[30px]">
+            Sign in to your account
+          </h1>
+          <p className="mt-2 text-sm text-[#64748B] sm:text-[15px]">
+            Pick up right where you left off.
+          </p>
 
-        <div className="flex items-center gap-3 text-xs text-[#64748B]">
-          <div className="h-px flex-1 bg-[#E2E8F0]" />
-          OR
-          <div className="h-px flex-1 bg-[#E2E8F0]" />
-        </div>
+          <form
+            className="mt-6 flex flex-col gap-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleSubmit(e);
+            }}
+          >
+            <div>
+              <IconField
+                label="Email address"
+                type="email"
+                icon={Mail}
+                placeholder="you@school.com"
+                autoComplete="email"
+                onchange={(e) => setEmail(e.target.value)}
+              />
+              {emailErrorMessage && (
+                <div className="mt-1.5">
+                  <ErrorMessage errorMessage={emailErrorMessage} />
+                </div>
+              )}
+            </div>
 
-        <form
-          className="flex flex-col gap-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            handleSubmit(e);
-          }}
-        >
-          <div>
-            <FormInput
-              label="Email"
-              type="email"
-              placeholder="Enter your email"
-              autoComplete="email"
-              onchange={(e) => setEmail(e.target.value)}
-            />
-            <ErrorMessage errorMessage={emailErrorMessage} />
-          </div>
+            <div>
+              <IconField
+                label="Password"
+                type="password"
+                icon={LockKeyhole}
+                placeholder="Enter your password"
+                autoComplete="current-password"
+                onchange={(e) => setPassword(e.target.value)}
+              />
+              {passwordErrorMessage && (
+                <div className="mt-1.5">
+                  <ErrorMessage errorMessage={passwordErrorMessage} />
+                </div>
+              )}
+              <div className="mt-2 flex justify-end">
+                <Link
+                  href="/forgot-password"
+                  className="rounded text-[13px] font-medium text-[#4338CA] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4338CA]"
+                >
+                  Forgot password?
+                </Link>
+              </div>
+            </div>
 
-          <div>
-            <PasswordInput
-              label="Password"
-              placeholder="Enter your password"
-              autoComplete="current-password"
-              onchange={(e) => setPassword(e.target.value)}
-            />
-            <ErrorMessage errorMessage={passwordErrorMessage} />
-          </div>
+            {errorMessage && <ErrorMessage errorMessage={errorMessage} />}
 
-          <div className="-mt-1 flex justify-end">
-            <Link
-              href="/forgot-password"
-              className="text-sm font-medium text-[#4338CA] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4338CA]"
+            <Button
+              type="submit"
+              disabled={isSubmitting}
+              className="group mt-1 h-11 w-full gap-2 rounded-xl bg-[#4338CA] text-sm font-semibold text-white shadow-[0_10px_24px_-10px_rgba(67,56,202,0.7)] transition-all hover:-translate-y-px hover:bg-[#3730A3] hover:shadow-[0_14px_28px_-10px_rgba(67,56,202,0.75)] active:translate-y-0"
             >
-              Forgot password?
-            </Link>
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Signing in...
+                </>
+              ) : (
+                <>
+                  Sign in
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                </>
+              )}
+            </Button>
+          </form>
+
+          <div className="my-5 flex items-center gap-3 text-xs font-medium tracking-wide text-[#94A3B8]">
+            <div className="h-px flex-1 bg-[#E2E8F0]" />
+            OR CONTINUE WITH
+            <div className="h-px flex-1 bg-[#E2E8F0]" />
           </div>
 
-          <ErrorMessage errorMessage={errorMessage} />
+          <SocialLoginButton />
 
-          <Button
-            type="submit"
-            className="h-11 w-full rounded-lg bg-[#4338CA] text-sm font-semibold text-white hover:bg-[#4338CA]/90"
-            disabled={isSubmitting}
-          >
-            {isSubmitting ? 'Signing in...' : 'Sign In'}
-          </Button>
-        </form>
+          <p className="mt-6 text-center text-sm text-[#64748B]">
+            New to NEXA?{' '}
+            <Link
+              href="/signup"
+              className="font-semibold text-[#4338CA] hover:underline"
+            >
+              Create an account
+            </Link>
+          </p>
+        </div>
+      </section>
 
-        <p className="text-center text-sm text-[#64748B]">
-          Don&#39;t have an account?{' '}
-          <Link
-            href="/signup"
-            className="font-medium text-[#4338CA] hover:underline"
-          >
-            Create an account
-          </Link>
-        </p>
-      </div>
-    </AuthLayout>
+      {/* Showcase column */}
+      <section className="animate-in fade-in slide-in-from-right-4 duration-700 ease-out">
+        <SignInShowcase />
+      </section>
+    </div>
   );
 };
 
